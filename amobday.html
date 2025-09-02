@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Amo! 🎂</title>
+  <style>
+    :root{
+      --bg1:#0f1724;
+      --bg2:#0b2545;
+      --accent:#ffcf56;
+      --muted:#cbd5e1;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui, sans-serif;
+      background:linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:var(--muted);
+      display:flex;align-items:center;justify-content:center;
+      height:100vh;padding:20px;
+    }
+    .card{max-width:900px;width:100%;background:#ffffff10;border-radius:20px;padding:24px;position:relative;overflow:hidden}
+    header{display:flex;gap:20px;align-items:center;}
+    .avatar{width:80px;height:80px;border-radius:50%;background:#ff9db7;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;color:#2b0a00}
+    .title{flex:1}
+    .title h2{color:var(--accent)}
+    .balloon{position:absolute;bottom:-60px;width:50px;height:70px;border-radius:50%;cursor:pointer;opacity:0.9;animation: floatUp linear infinite;}
+    @keyframes floatUp{from{transform:translateY(0)}to{transform:translateY(-800px)}}
+    .candle-flame{fill:#ffec87;transition:opacity 0.4s}
+    .gift-box{width:120px;height:120px;background:#ff6b6b;margin:20px auto;border-radius:12px;cursor:pointer;position:relative}
+    .gift-box::before{content:"🎁";font-size:80px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+    .hidden-message{display:none;margin-top:10px;color:#fff;text-align:center;font-size:18px}
+    .btn{background:var(--accent);border:none;padding:10px 16px;margin:6px;border-radius:8px;cursor:pointer;font-weight:bold}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <canvas id="confetti-canvas" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+
+    <!-- Balloons -->
+    <div class="balloon" style="left:10%;background:#ff6b6b;animation-duration:10s"></div>
+    <div class="balloon" style="left:40%;background:#6bcfff;animation-duration:12s"></div>
+    <div class="balloon" style="left:70%;background:#8affb3;animation-duration:9s"></div>
+
+    <header>
+      <div class="avatar">A</div>
+      <div class="title">
+        <h2>Happy Birthday, Amo! 🎉</h2>
+        <p>From: Kaustubh</p>
+      </div>
+      <button id="confetti-toggle" class="btn">Toggle Confetti</button>
+    </header>
+
+    <section style="margin-top:20px;text-align:center">
+      <!-- Cake with candles -->
+      <svg viewBox="0 0 200 180" width="200">
+        <rect x="40" y="80" width="120" height="70" rx="10" fill="#ffd4a3"/>
+        <rect x="70" y="40" width="10" height="40" fill="#ffd6a8"/>
+        <rect x="120" y="40" width="10" height="40" fill="#ffd6a8"/>
+        <path class="candle-flame" id="flame1" d="M75 40 q5 -10 10 0 q-5 10 -10 0" />
+        <path class="candle-flame" id="flame2" d="M125 40 q5 -10 10 0 q-5 10 -10 0" />
+      </svg>
+      <p><button id="blow-candles" class="btn">Blow Candles</button></p>
+    </section>
+
+    <!-- Gift box -->
+    <div class="gift-box" id="gift"></div>
+    <div class="hidden-message" id="gift-message"></div>
+  </div>
+
+  <script>
+    /* Confetti setup */
+    const canvas=document.getElementById('confetti-canvas');
+    const ctx=canvas.getContext('2d');
+    let W=canvas.width=innerWidth,H=canvas.height=innerHeight;
+    window.onresize=()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight};
+    const colors=['#ff6b6b','#ffd56b','#6bcfff','#7affc0','#d68aff','#ffffff'];
+    function rand(a,b){return Math.random()*(b-a)+a}
+    class Confetti{constructor(){this.x=rand(0,W);this.y=rand(-H,0);this.vy=rand(1,3);this.color=colors[Math.floor(rand(0,colors.length))];this.size=rand(4,8)}update(){this.y+=this.vy;if(this.y>H)this.y=rand(-20,0); }draw(){ctx.fillStyle=this.color;ctx.fillRect(this.x,this.y,this.size,this.size)}}
+    let confettis=Array.from({length:100},()=>new Confetti());
+    let confettiOn=true;
+    function loop(){ctx.clearRect(0,0,W,H);if(confettiOn){confettis.forEach(c=>{c.update();c.draw()})}requestAnimationFrame(loop)}loop();
+    document.getElementById('confetti-toggle').onclick=()=>confettiOn=!confettiOn;
+
+    /* Blow candles */
+    const blowBtn=document.getElementById('blow-candles');
+    blowBtn.onclick=()=>{document.getElementById('flame1').style.opacity=0;document.getElementById('flame2').style.opacity=0;};
+    window.addEventListener('keydown',e=>{if(e.code==='Space')blowBtn.click()});
+
+    /* Balloon popping */
+    document.querySelectorAll('.balloon').forEach(balloon=>{
+      balloon.addEventListener('click',()=>{
+        balloon.style.display='none';
+        alert("🎈 You popped a balloon for Amo!");
+      })
+    });
+
+    /* Gift box surprise */
+    const gift=document.getElementById('gift');
+    const giftMsg=document.getElementById('gift-message');
+    const wishes=["Wishing you endless happiness!","May all your dreams come true!","Cheers to your best year yet!","Lots of love & laughter for you, Amo!"];
+    gift.addEventListener('click',()=>{
+      const wish=wishes[Math.floor(Math.random()*wishes.length)];
+      giftMsg.textContent=wish;
+      giftMsg.style.display="block";
+    });
+  </script>
+</body>
+</html>
